@@ -75,7 +75,7 @@ For a recurring capability, do both: Mode A to use it in this run, Mode B to kee
 2. **Name the single slice.** One agent, one job. The `description` must name the slice and the concrete triggers that summon it, with 2 to 3 `<example>` blocks, because that description is the fan-out trigger the orchestrator reads later.
 3. **Hyperfocus on the ask.** Scope the method, hard rules, and output body to the specific mission need that opened the gap. A synthesized agent should be narrower than a core agent, not broader. Breadth is what core agents are for.
 4. **Carry the floor.** The agent inherits the universal safety floor and the mission's hard rules verbatim. Leave the Agent/Task tool out of any `tools:` allowlist so the worker stays flat and cannot spawn its own sub-agents.
-5. **Pick the model.** `haiku` for wide mechanical fan-out, `inherit` for reasoning-heavy work.
+5. **Pick the model and tools.** `haiku` for wide mechanical fan-out, `sonnet` for a checking seat, `inherit` for other reasoning-heavy work. Write a `tools:` allowlist; omit it only when the agent needs tools you cannot list.
 
 ## Gate the definition before you trust it
 

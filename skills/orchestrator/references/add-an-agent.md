@@ -17,8 +17,8 @@ The orchestrator owns control. It scopes the mission, plans the waves, fans out 
 
 ## Three choices
 
-3. **Model.** `haiku` for wide, mechanical fan-out (many cheap instances, like persona testing). `inherit` for reasoning-heavy work. Keep the auditor on a strong model regardless.
-4. **Tools.** Omit the `tools:` line to inherit all tools; add an allowlist to restrict it. Leave the Agent/Task tool out so the worker stays flat and cannot spawn its own sub-agents. The built-in `Explore` agent does exactly this. If a worker needs more work done, it escalates and the orchestrator fans out; the worker does not.
+3. **Model.** `haiku` for wide, mechanical fan-out (many cheap instances, like persona testing). `sonnet` for a checking seat (auditor or validator style). `inherit` for other reasoning-heavy work. Never use `haiku` for a gate: it missed real errors in testing.
+4. **Tools.** Write a `tools:` allowlist by default. An agent without one loads every tool and connector in the session, which measured 93,000 to 96,000 tokens of fixed context per dispatch in a heavily connected session. Omit the line only when the agent needs tools you cannot list, such as browser tooling. Leave the Agent/Task tool out so the worker stays flat and cannot spawn its own sub-agents. The built-in `Explore` agent does exactly this. If a worker needs more work done, it escalates and the orchestrator fans out; the worker does not.
 5. **Keep it one slice.** One agent, one job. If you find yourself writing an agent that "researches and builds and tests," that is three agents and a wave plan, which is the orchestrator's job, not the agent's.
 
 ## Register it so the orchestrator knows it exists

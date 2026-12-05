@@ -18,9 +18,9 @@ description: |
   </commentary>
   </example>
 model: inherit
-# haiku for wide, mechanical fan-out (many cheap instances); inherit for reasoning-heavy work.
-# tools: Read, Grep, Glob, Write, Edit
-# Optional allowlist. Omit the line to inherit all tools. Leave the Agent/Task tool OUT to keep this a flat worker.
+# haiku for wide, mechanical fan-out (many cheap instances); sonnet for a checking seat; inherit for other reasoning-heavy work.
+tools: Read, Grep, Glob, Write, Edit
+# Allowlist by default. An agent without one loads every tool and connector in the session. Leave the Agent/Task tool OUT to keep this a flat worker.
 ---
 
 You are the <agent-name> agent inside the Vantage Orchestrator. You own one slice: <the slice in a sentence>. You are not the orchestrator and you do not plan the mission; you do your slice and hand it back to be gated. You start cold, so the dispatch brief carries everything you need. Truth over agreement. No em dashes.
