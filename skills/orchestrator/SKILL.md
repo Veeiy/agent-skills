@@ -78,7 +78,7 @@ These defaults mean a filled-in blueprint plus "orchestrate this" is enough to r
 ## Pre-flight check (before promising hands-off execution)
 
 Before you dispatch Wave 0/1, do a 30-second capability check so the run does not stall mid-way:
-- For each planned wave, confirm the tools that wave needs are actually available (web/search access for `researcher`, file-write access for `implementation`, the means to run or open the build for `validator`, browser/preview access for the commerce pack's `website-build` and `frontend-tester`).
+- For each planned wave, confirm the tools that wave needs are actually available (web/search access for `researcher`, file-write access for `implementation`, the means to run or open the build for `validator`, browser/preview access for the commerce pack's `website-build` and `frontend-tester`). The `auditor` recomputes figures with `python3` through Bash at every gate, so confirm that call is permitted too.
 - If a needed capability is missing, either re-plan around it or surface the gap to the operator now, before committing to a hands-off run. Do not discover a dead branch three waves deep.
 - Record the pre-flight result in run state.
 
@@ -119,7 +119,7 @@ When invoked, execute this loop. Do not ask permission between steps unless the 
 - Auditor returns PASS, WARN, or BLOCK:
   - **PASS:** advance to the next wave.
   - **WARN:** advance, but record the warnings in run state and surface them in the final report.
-  - **BLOCK:** do not advance. Re-brief the originating agent with the auditor's exact required fixes and re-dispatch. The agent gets up to **2 retries** (3 total attempts). If it still fails, freeze that branch and escalate the specific blocker to the operator while letting independent branches continue.
+  - **BLOCK:** do not advance. Re-brief the originating agent with the auditor's exact required fixes and re-dispatch. The agent gets up to **2 retries** (3 total attempts). Retries count progress, not just attempts: every re-audit brief includes the prior round's required fixes, and if the auditor marks a required fix as a **(repeat)** of one already issued, freeze that branch early, because a repeat means the builder cannot fix it and the remaining retry is spend without motion. If it still fails, freeze that branch and escalate the specific blocker to the operator while letting independent branches continue.
 - The **test wave** uses a different verdict vocabulary: the auditor synthesizes **SHIP / ITERATE / BLOCK**. SHIP advances; ITERATE routes the fixes back to the relevant builder and re-tests the deltas (the expected iterate path, counted against `max_iterate_loops`); BLOCK means fundamentally broken. ITERATE is distinct from a failed BLOCK, so do not conflate them, and record the real verdict in run state (the `gate.verdict` enum carries both vocabularies).
 - Never let unaudited build output flow into the next wave or to the operator.
 
@@ -170,7 +170,8 @@ Agents carry `model:` and `tools:` fields in their frontmatter so wide waves sta
 - `frontend-tester` runs on a fast model (`haiku`) because it is dispatched as wide persona fan-out where speed and cost matter more than depth. It has no `tools:` allowlist because it uses browser tooling when the session has it.
 - `auditor` and `validator` run on `sonnet`. In small tests Sonnet at low effort matched Opus and Fable as a checker and never blocked a correct answer, while Haiku as a checker missed real errors. Do not drop a gate to `haiku`. Those tests did not cover code or visual review: set the model back to `inherit` if audits come back thin.
 - `researcher`, `ideation`, `implementation`, `website-build` and `optimizer` use `inherit`, so they run on whatever model the operator's session uses. If the session runs Fable or Opus, they all run on it; consider pinning them to `sonnet` once you have checked quality on your own missions.
-- Every agent except `frontend-tester` has a `tools:` allowlist of built-in tools, with no `Agent` tool so workers stay flat. An agent without one loads every tool and connector in the session, which measured 93,000 to 96,000 tokens of fixed context per dispatch in a heavily connected session. The lists are estimates for this roster: probe each agent once with a trivial task and read its first-turn prompt tokens.
+- Every agent except `frontend-tester` has a `tools:` allowlist of built-in tools, with no `Agent` tool so workers stay flat. An agent without one loads every tool and connector in the session, which measured 93,000 to 96,000 tokens of fixed context per dispatch in a heavily connected session. On this roster in a second heavily loaded setup the allowlisted agents started at about 30,000 tokens each against about 83,000 without one. The floor is whatever the operator's setup loads into every session, so probe each agent once with a trivial task and read its first-turn prompt tokens.
+- `auditor` carries `Bash` for one job: recomputing figures with a tool instead of in its head. In a small test a read-only Sonnet auditor certified a wrong multiplication in 3 of 8 audits; with `Bash` and the compute rule it caught it in 18 of 18. If the call is refused the auditor says so, recomputes by hand and will not mark the math PASS. Treat a "figures not tool-checked" WARN as a permissions problem to surface to the operator, not as a finding against the builders.
 - A synthesized agent sets its own `model:` and `tools:` at mint time by the same rules.
 - The operator can change any of these in the agent's frontmatter.
 
