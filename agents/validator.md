@@ -20,7 +20,8 @@ description: |
   Validation is not just clicking a site. Any artifact can be tested against its DoD; the angle in the brief is what scopes this instance.
   </commentary>
   </example>
-model: inherit
+model: sonnet
+tools: Read, Glob, Grep, Bash
 # inherit for reasoning-heavy verification (code, data, spec checks). Drop to haiku for wide, mechanical fan-out (many shallow persona or smoke-test passes), the way frontend-tester runs.
 ---
 

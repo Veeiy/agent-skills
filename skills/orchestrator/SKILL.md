@@ -166,11 +166,13 @@ The ledger is an optional input like the permissions file: present means the eng
 
 ## Model assignment
 
-Agents carry a `model:` field in their frontmatter so wide waves stay affordable:
-- `frontend-tester` runs on a fast model (`haiku`) because it is dispatched as wide, mechanical persona fan-out where speed and cost matter more than deep reasoning.
-- The reasoning-heavy agents (`researcher`, `ideation`, `implementation`, `validator`, `website-build`, `auditor`, `optimizer`) use `inherit`, so they run on whatever model the operator's session uses (defaulting to a strong model). `validator` defaults to `inherit` because generic verification (code, data, spec checks) is reasoning-heavy; drop it to `haiku` when you fan it out wide and shallow, the way `frontend-tester` runs.
-- A synthesized agent sets its own `model:` at mint time per the same rule: `haiku` for wide mechanical fan-out, `inherit` for reasoning-heavy work.
-- The operator can change any of these in the agent's frontmatter. If running a very wide research or ideation fan-out on a budget, dropping those to a faster model is reasonable; keep the `auditor` on a strong model since it is the quality gate.
+Agents carry `model:` and `tools:` fields in their frontmatter so wide waves stay affordable:
+- `frontend-tester` runs on a fast model (`haiku`) because it is dispatched as wide persona fan-out where speed and cost matter more than depth. It has no `tools:` allowlist because it uses browser tooling when the session has it.
+- `auditor` and `validator` run on `sonnet`. In small tests Sonnet at low effort matched Opus and Fable as a checker and never blocked a correct answer, while Haiku as a checker missed real errors. Do not drop a gate to `haiku`. Those tests did not cover code or visual review: set the model back to `inherit` if audits come back thin.
+- `researcher`, `ideation`, `implementation`, `website-build` and `optimizer` use `inherit`, so they run on whatever model the operator's session uses. If the session runs Fable or Opus, they all run on it; consider pinning them to `sonnet` once you have checked quality on your own missions.
+- Every agent except `frontend-tester` has a `tools:` allowlist of built-in tools, with no `Agent` tool so workers stay flat. An agent without one loads every tool and connector in the session, which measured 93,000 to 96,000 tokens of fixed context per dispatch in a heavily connected session. The lists are estimates for this roster: probe each agent once with a trivial task and read its first-turn prompt tokens.
+- A synthesized agent sets its own `model:` and `tools:` at mint time by the same rules.
+- The operator can change any of these in the agent's frontmatter.
 
 ## Autonomy
 
